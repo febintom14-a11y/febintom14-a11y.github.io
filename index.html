@@ -54,11 +54,11 @@
     background: var(--paper);
     color: var(--ink);
     font-family: var(--serif);
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.75;
     -webkit-font-smoothing: antialiased;
   }
-  html[lang="ml"] body { font-size: 17px; line-height: 2; }
+  html[lang="ml"] body { font-size: 16px; line-height: 2; }
 
   /* paper grain */
   body::before {
@@ -74,7 +74,17 @@
   a { color: inherit; }
   :focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; }
   h1:focus { outline: none; }
-
+  
+  /* theme switch */
+  .theme {
+    position: fixed; top: 0; left: 0; z-index: 30;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 22px 12px;
+    background: none; border: 0; cursor: pointer;
+    color: var(--graphite);
+    font-size: 26px; line-height: 1.4;
+  }
+  .theme:hover { color: var(--ink); }
+  
   /* language switch */
   .lang {
     position: fixed; top: 0; right: 0; z-index: 30;
@@ -100,7 +110,7 @@
     margin: 0;
     font-family: var(--hand);
     font-weight: 500;
-    font-size: clamp(54px, 9vw, 98px);
+    font-size: clamp(50px, 7vw, 85px);
     line-height: 1;
   }
   html[lang="ml"] .site-title { font-size: clamp(40px, 7vw, 72px); line-height: 1.35; font-weight: 400; }
@@ -202,7 +212,7 @@
   .side li { margin: 0 0 6px; }
   .side li a {
     font-family: var(--hand);
-    font-size: 28px; line-height: 1.5;
+    font-size: 23px; line-height: 1.5;
     color: var(--graphite);
     text-decoration: none;
   }
@@ -217,7 +227,7 @@
     margin: 0 0 0.35em;
     font-family: var(--hand);
     font-weight: 500;
-    font-size: 54px; line-height: 1.15;
+    font-size: 42px; line-height: 1.15;
   }
   html[lang="ml"] .main h1 { font-size: 40px; line-height: 1.5; font-weight: 400; }
   .lede { margin: 0 0 28px; color: var(--graphite); max-width: 56ch; }
@@ -225,7 +235,7 @@
   .entry { padding: 24px 0; border-top: 1px dashed var(--pencil); }
   .entry:last-child { border-bottom: 1px dashed var(--pencil); }
   .entry time, .post time { display: block; font-size: 14px; color: var(--graphite); }
-  .entry h2 { margin: 2px 0 4px; font-family: var(--hand); font-weight: 500; font-size: 34px; line-height: 1.2; }
+  .entry h2 { margin: 2px 0 4px; font-family: var(--hand); font-weight: 500; font-size: 28px; line-height: 1.2; }
   html[lang="ml"] .entry h2 { font-size: 24px; line-height: 1.55; font-weight: 400; }
   .entry h2 a { text-decoration: none; }
   .entry h2 a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
@@ -293,6 +303,7 @@
 </svg>
 
 <button id="lang" class="lang" type="button"></button>
+<button id="theme" class="theme" type="button"></button>
 <main id="app"></main>
 
 <template id="tpl-home">
@@ -343,47 +354,75 @@
         <text class="lbl" x="424" y="388" data-i18n="nav_writing"></text>
       </a>
 
-      <!-- open notebook: About -->
+           <!-- cello: About -->
       <a class="obj" href="#about" data-i18n-aria="nav_about">
-        <rect class="hit" x="80" y="455" width="310" height="185" rx="10"/>
+        <rect class="hit" x="70" y="140" width="200" height="490" rx="10"/>
         <g class="art ink" filter="url(#rough)" style="--o:1">
-          <path class="d" pathLength="1" style="--n:0" d="M104 503 C140 486 180 488 206 500 L207 566 C180 554 140 554 104 570 Z"/>
-          <path class="d" pathLength="1" style="--n:1" d="M206 500 C232 488 275 486 308 503 L308 570 C272 554 235 554 207 566 Z"/>
-          <path class="d t" pathLength="1" style="--n:2" d="M100 574 C140 558 180 558 206 571 C232 558 270 558 312 574"/>
-          <path class="d t" pathLength="1" style="--n:3" d="M120 512 C140 506 165 507 190 514 M120 526 C140 520 165 521 190 528 M120 540 C140 534 165 535 190 542 M224 514 C250 507 275 507 294 513 M224 528 C250 521 275 521 294 527 M224 542 C250 535 275 535 294 541"/>
-          <path class="d" pathLength="1" style="--n:4" d="M320 478 L366 546 M326 476 L372 544 M366 546 L370 560 L360 551"/>
-          <path class="d t" pathLength="1" style="--n:5" d="M110 584 l-8 8 M135 585 l-8 8 M160 584 l-8 8 M185 584 l-8 8 M210 584 l-8 8 M235 584 l-8 8 M260 584 l-8 8 M285 585 l-8 8"/>
+          <!-- scroll and pegbox -->
+          <path class="d" pathLength="1" style="--n:0" d="M170 150 C158 150 156 168 168 172 C178 175 182 162 174 160"/>
+          <path class="d" pathLength="1" style="--n:1" d="M162 172 L160 205 M178 172 L180 205 M160 205 L180 205"/>
+          <!-- neck and fingerboard -->
+          <path class="d" pathLength="1" style="--n:2" d="M162 205 L158 410 M178 205 L182 410"/>
+          <!-- body -->
+          <path class="d" pathLength="1" style="--n:3" d="M150 340 C115 345 105 385 122 415 C130 428 128 438 118 452 C95 480 100 540 170 545 C240 540 245 480 222 452 C212 438 210 428 218 415 C235 385 225 345 190 340 C178 337 162 337 150 340 Z"/>
+          <!-- f-holes, bridge, strings, tailpiece, endpin -->
+          <path class="d t" pathLength="1" style="--n:4" d="M142 415 C136 428 146 436 142 452 M198 415 C204 428 194 436 198 452"/>
+          <path class="d t" pathLength="1" style="--n:5" d="M148 440 L192 440 M166 205 L165 468 M174 205 L175 468"/>
+          <path class="d t" pathLength="1" style="--n:6" d="M162 500 L178 500 L173 522 L167 522 Z M170 545 L170 582"/>
+          <!-- a few notes in the air -->
+          <path class="d t" pathLength="1" style="--n:7" d="M96 200 L96 168 L110 164 L110 196 M96 168 L110 164"/>
+          <ellipse class="solid" cx="90" cy="202" rx="7" ry="5" transform="rotate(-18 90 202)"/>
+          <ellipse class="solid" cx="104" cy="198" rx="7" ry="5" transform="rotate(-18 104 198)"/>
+          <path class="d t" pathLength="1" style="--n:8" d="M236 250 L236 222 M236 222 C246 224 248 232 244 240"/>
+          <ellipse class="solid" cx="230" cy="253" rx="7" ry="5" transform="rotate(-18 230 253)"/>
         </g>
-        <text class="lbl" x="208" y="622" data-i18n="nav_about"></text>
+        <text class="lbl" x="170" y="624" data-i18n="nav_about"></text>
       </a>
-
-      <!-- plant: Contact -->
+      
+           <!-- bowl of water lilies: Contact -->
       <a class="obj" href="#contact" data-i18n-aria="nav_contact">
-        <rect class="hit" x="585" y="320" width="195" height="320" rx="10"/>
+        <rect class="hit" x="580" y="440" width="175" height="200" rx="10"/>
         <g class="art ink" filter="url(#rough)" style="--o:2">
-          <path class="d" pathLength="1" style="--n:0" d="M618 484 L716 484 L714 500 L620 500 Z"/>
-          <path class="d" pathLength="1" style="--n:1" d="M624 500 L710 500 L700 570 L634 570 Z"/>
-          <path class="d t" pathLength="1" style="--n:2" d="M690 508 l-6 10 M696 518 l-6 10 M698 532 l-6 10 M696 546 l-6 10 M692 558 l-6 10"/>
-          <path class="d" pathLength="1" style="--n:2" d="M667 484 C667 440 661 396 674 342"/>
-          <path class="d" pathLength="1" style="--n:3" d="M674 346 C702 318 744 328 752 362 C722 376 690 372 674 346 Z"/>
-          <path class="d t" pathLength="1" style="--n:4" d="M676 348 C700 346 724 352 746 362"/>
-          <path class="d" pathLength="1" style="--n:4" d="M668 404 C640 382 608 394 598 424 C628 434 656 428 668 404 Z"/>
-          <path class="d t" pathLength="1" style="--n:5" d="M666 406 C646 408 622 414 602 424"/>
-          <path class="d" pathLength="1" style="--n:5" d="M666 446 C700 434 726 450 732 476 C702 478 676 468 666 446 Z"/>
-          <path class="d t" pathLength="1" style="--n:6" d="M668 448 C690 452 712 462 728 474"/>
-          <path class="d t" pathLength="1" style="--n:6" d="M600 582 l-9 9 M622 584 l-9 9 M644 585 l-9 9 M666 585 l-9 9 M688 585 l-9 9 M710 584 l-9 9 M732 582 l-9 9"/>
+          <!-- bowl -->
+          <ellipse class="d" pathLength="1" style="--n:0" cx="668" cy="520" rx="80" ry="18"/>
+          <path class="d" pathLength="1" style="--n:1" d="M588 522 C590 572 630 592 668 592 C706 592 746 572 748 522"/>
+          <ellipse class="d t" pathLength="1" style="--n:2" cx="668" cy="524" rx="68" ry="12"/>
+          <!-- lily pads -->
+          <ellipse class="d t" pathLength="1" style="--n:3" cx="634" cy="524" rx="20" ry="6"/>
+          <path class="d t" pathLength="1" style="--n:3" d="M634 524 L652 521"/>
+          <ellipse class="d t" pathLength="1" style="--n:4" cx="706" cy="528" rx="18" ry="5"/>
+          <path class="d t" pathLength="1" style="--n:4" d="M706 528 L720 525"/>
+          <!-- flower and bud -->
+          <path class="d" pathLength="1" style="--n:5" d="M670 520 C661 500 663 488 670 478 C677 488 679 500 670 520 Z"/>
+          <path class="d" pathLength="1" style="--n:6" d="M670 520 C654 510 647 497 650 489 C661 491 669 503 670 520 Z"/>
+          <path class="d" pathLength="1" style="--n:6" d="M670 520 C686 510 693 497 690 489 C679 491 671 503 670 520 Z"/>
+          <path class="d t" pathLength="1" style="--n:7" d="M708 526 C705 514 707 507 712 502 C717 508 717 517 714 526"/>
+          <!-- ripples -->
+          <path class="d t" pathLength="1" style="--n:8" d="M640 536 C652 540 664 540 676 537 M690 538 C698 540 706 539 712 537"/>
         </g>
         <text class="lbl" x="668" y="628" data-i18n="nav_contact"></text>
       </a>
 
       <!-- cup of tea (decoration) -->
+            <!-- cup of coffee (decoration) -->
       <g class="ink" filter="url(#rough)" style="--o:3">
+        <!-- saucer and mug -->
         <ellipse class="d" pathLength="1" style="--n:0" cx="450" cy="590" rx="62" ry="12"/>
-        <path class="d" pathLength="1" style="--n:1" d="M414 542 L416 568 C418 586 482 586 484 568 L486 542"/>
-        <ellipse class="d" pathLength="1" style="--n:2" cx="450" cy="542" rx="36" ry="8"/>
-        <path class="d" pathLength="1" style="--n:3" d="M486 548 C508 546 508 574 484 572"/>
-        <g class="steam"><path class="d t" pathLength="1" style="--n:4" d="M440 522 C430 508 450 500 440 486 C432 476 444 468 440 460"/></g>
-        <g class="steam b"><path class="d t" pathLength="1" style="--n:5" d="M463 520 C453 506 473 496 463 482"/></g>
+        <path class="d" pathLength="1" style="--n:1" d="M412 540 L416 570 C418 588 482 588 484 570 L488 540"/>
+        <ellipse class="d" pathLength="1" style="--n:2" cx="450" cy="540" rx="38" ry="9"/>
+        <path class="d" pathLength="1" style="--n:3" d="M487 548 C512 546 512 578 484 575"/>
+        <!-- coffee surface, shading and a latte-art heart -->
+        <ellipse class="d t" pathLength="1" style="--n:3" cx="450" cy="542" rx="31" ry="6.5"/>
+        <path class="d t" pathLength="1" style="--n:4" d="M422 543 C426 546 432 547 436 546 M464 546 C470 547 475 546 478 543 M436 549 C444 552 456 552 464 549"/>
+        <path class="d t" pathLength="1" style="--n:4" d="M450 548 C444 541 438 545 442 548 C445 550 448 550 450 552 C452 550 455 550 458 548 C462 545 456 541 450 548 Z"/>
+        <!-- steam -->
+        <g class="steam"><path class="d t" pathLength="1" style="--n:5" d="M440 522 C430 508 450 500 440 486 C432 476 444 468 440 460"/></g>
+        <g class="steam b"><path class="d t" pathLength="1" style="--n:6" d="M463 520 C453 506 473 496 463 482"/></g>
+        <!-- two coffee beans -->
+        <ellipse class="d t" pathLength="1" style="--n:7" cx="366" cy="594" rx="9" ry="6" transform="rotate(-25 366 594)"/>
+        <path class="d t" pathLength="1" style="--n:7" d="M359 598 C364 594 368 596 373 590"/>
+        <ellipse class="d t" pathLength="1" style="--n:8" cx="538" cy="606" rx="9" ry="6" transform="rotate(20 538 606)"/>
+        <path class="d t" pathLength="1" style="--n:8" d="M531 603 C536 607 540 604 545 609"/>
       </g>
     </svg>
 
@@ -643,6 +682,26 @@ var POSTS = [
   });
   window.addEventListener("hashchange", function () { render(true); });
   render(false);
+})();
+</script>
+  <script>
+(function () {
+  var btn = document.getElementById("theme");
+  function current() {
+    var t = document.documentElement.dataset.theme;
+    if (t) return t;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function set(t) {
+    document.documentElement.dataset.theme = t;
+    btn.textContent = t === "dark" ? "☀" : "☾";
+    btn.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    try { localStorage.setItem("nb-theme", t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("nb-theme"); } catch (e) {}
+  set(saved || current());
+  btn.addEventListener("click", function () { set(current() === "dark" ? "light" : "dark"); });
 })();
 </script>
 </body>
