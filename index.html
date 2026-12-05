@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Chilanka&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Noto+Serif+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ecebe5;
+    --ink: #23211e;
+    --graphite: #6a665e;
+    --pencil: #b9b5aa;
+    --accent: #2f5d50;
+    --noise: 0.09;
+    --hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1d1c1a;
+      --ink: #e9e5da;
+      --graphite: #a09b8e;
+      --pencil: #4c493f;
+      --accent: #8fc2b0;
+      --noise: 0.05;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1d1c1a;
+    --ink: #e9e5da;
+    --graphite: #a09b8e;
+    --pencil: #4c493f;
+    --accent: #8fc2b0;
+    --noise: 0.05;
+    color-scheme: dark;
+  }
+  html[lang="ml"] {
+    --hand: "Chilanka", "Noto Serif Malayalam", cursive;
+    --serif: "Noto Serif Malayalam", "Newsreader", serif;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  html, body { min-height: 100%; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang="ml"] body { font-size: 17px; line-height: 2; }
+
+  /* paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: calc(var(--noise) * 8);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .28 0 0 0 0 .25 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #app { position: relative; z-index: 1; }
+
+  a { color: inherit; }
+  :focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; }
+  h1:focus { outline: none; }
+
+  /* language switch */
+  .lang {
+    position: fixed; top: 0; right: 0; z-index: 30;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 22px 12px;
+    background: none; border: 0; cursor: pointer;
+    color: var(--graphite);
+    font-size: 26px; line-height: 1.4;
+    text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px;
+    text-decoration-color: var(--pencil);
+  }
+  .lang:lang(en) { font-family: "Caveat", "Segoe Print", cursive; }
+  .lang:lang(ml) { font-family: "Chilanka", "Noto Serif Malayalam", cursive; font-size: 20px; }
+  .lang:hover { color: var(--ink); }
+
+  /* ---------- home ---------- */
+  .home {
+    min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 60px 20px 0;
+    text-align: center;
+  }
+  .site-title {
+    margin: 0;
+    font-family: var(--hand);
+    font-weight: 500;
+    font-size: clamp(54px, 9vw, 98px);
+    line-height: 1;
+  }
+  html[lang="ml"] .site-title { font-size: clamp(40px, 7vw, 72px); line-height: 1.35; font-weight: 400; }
+  .site-tag {
+    margin: 8px 0 8px;
+    font-family: var(--hand);
+    color: var(--graphite);
+    font-size: clamp(20px, 2.6vw, 27px);
+    line-height: 1.5;
+  }
+  html[lang="ml"] .site-tag { font-size: clamp(15px, 2vw, 19px); }
+
+  .scene {
+    display: block;
+    width: min(100%, 900px);
+    height: auto;
+    max-height: calc(100svh - 250px);
+    min-height: 250px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+  .scene .ink { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .scene .t { stroke-width: 1.4; }
+  .scene .solid { fill: var(--ink); }
+  .obj { cursor: pointer; outline: none; }
+  .obj .hit { fill: transparent; stroke: none; }
+  .obj:focus-visible .hit { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 7; }
+  .obj .art { transition: transform 0.4s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+  .obj:hover .art, .obj:focus-visible .art { transform: rotate(-1.3deg) translateY(-3px); }
+  .lbl {
+    font-family: var(--hand);
+    font-size: 36px;
+    fill: var(--graphite);
+    text-anchor: middle;
+    transition: fill 0.25s;
+  }
+  html[lang="ml"] .lbl { font-size: 27px; }
+  .obj:hover .lbl, .obj:focus-visible .lbl { fill: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+
+  .home-links { display: none; gap: 26px; justify-content: center; flex-wrap: wrap; margin: 10px 0 0; }
+  .home-links a { font-family: var(--hand); font-size: 28px; color: var(--ink); }
+  html[lang="ml"] .home-links a { font-size: 21px; }
+
+  .foot {
+    margin: auto 0 0;
+    padding: 22px 20px 26px;
+    font-family: var(--hand);
+    font-size: 20px;
+    color: var(--graphite);
+    text-align: center;
+  }
+  html[lang="ml"] .foot { font-size: 16px; }
+
+  /* intro: the scene is drawn once, on first visit */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes draw {
+      0%   { stroke-dashoffset: 1; opacity: 0; }
+      3%   { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes steam {
+      0%, 100% { transform: translateY(0); opacity: 0.35; }
+      50%      { transform: translateY(-7px); opacity: 0.85; }
+    }
+    .intro .d {
+      stroke-dasharray: 1;
+      animation: draw 1.3s ease-out both;
+      animation-delay: calc(var(--o, 0) * 420ms + var(--n, 0) * 60ms);
+    }
+    .intro .leaf { animation: fadein 0.7s ease-out both; animation-delay: calc(var(--o, 0) * 420ms + 900ms); }
+    .intro .lbl { animation: fadein 0.9s ease-out both; animation-delay: 2.4s; }
+    .intro .site-title, .intro .site-tag { animation: fadein 1s ease-out both; }
+    .steam { animation: steam 6s ease-in-out infinite; }
+    .steam.b { animation-delay: -3s; }
+    #app.in .shell, #app.in .foot.inner { animation: fadein 0.3s ease-out both; }
+  }
+
+  /* ---------- inner pages ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 56px;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 96px 28px 48px;
+  }
+  .side { position: sticky; top: 84px; align-self: start; }
+  .brand {
+    display: block;
+    font-family: var(--hand);
+    font-size: 40px; line-height: 1.1;
+    text-decoration: none;
+  }
+  html[lang="ml"] .brand { font-size: 28px; line-height: 1.5; }
+  .tag { margin: 8px 0 30px; font-size: 15px; line-height: 1.6; color: var(--graphite); font-style: italic; }
+  html[lang="ml"] .tag { font-style: normal; font-size: 14px; }
+  .side ul { list-style: none; margin: 0; padding: 0; }
+  .side li { margin: 0 0 6px; }
+  .side li a {
+    font-family: var(--hand);
+    font-size: 28px; line-height: 1.5;
+    color: var(--graphite);
+    text-decoration: none;
+  }
+  html[lang="ml"] .side li a { font-size: 21px; }
+  .side li a:hover { color: var(--ink); }
+  .side li a[aria-current="page"] {
+    color: var(--ink);
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px;
+  }
+
+  .main h1 {
+    margin: 0 0 0.35em;
+    font-family: var(--hand);
+    font-weight: 500;
+    font-size: 54px; line-height: 1.15;
+  }
+  html[lang="ml"] .main h1 { font-size: 40px; line-height: 1.5; font-weight: 400; }
+  .lede { margin: 0 0 28px; color: var(--graphite); max-width: 56ch; }
+
+  .entry { padding: 24px 0; border-top: 1px dashed var(--pencil); }
+  .entry:last-child { border-bottom: 1px dashed var(--pencil); }
+  .entry time, .post time { display: block; font-size: 14px; color: var(--graphite); }
+  .entry h2 { margin: 2px 0 4px; font-family: var(--hand); font-weight: 500; font-size: 34px; line-height: 1.2; }
+  html[lang="ml"] .entry h2 { font-size: 24px; line-height: 1.55; font-weight: 400; }
+  .entry h2 a { text-decoration: none; }
+  .entry h2 a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+  .entry p {
+    margin: 0; color: var(--graphite); font-size: 16px; max-width: 60ch;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .post p { max-width: 60ch; margin: 0 0 1.25em; }
+  .post time { margin: -4px 0 26px; }
+  .back {
+    display: inline-block; margin-top: 18px;
+    font-family: var(--hand); font-size: 26px; color: var(--graphite);
+  }
+  html[lang="ml"] .back { font-size: 20px; }
+  .back:hover { color: var(--ink); }
+
+  .about { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; align-items: start; }
+  .about p { margin: 0 0 1.2em; max-width: 56ch; }
+  .portrait { margin: 0; text-align: center; }
+  .portrait svg { width: 100%; height: auto; display: block; }
+  .portrait svg .ink { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .portrait figcaption { margin-top: 8px; font-size: 14px; color: var(--graphite); font-style: italic; }
+  html[lang="ml"] .portrait figcaption { font-style: normal; font-size: 13px; }
+
+  .mail {
+    display: inline-block; margin-top: 4px;
+    font-family: var(--hand); font-size: 38px; line-height: 1.3;
+    text-decoration-thickness: 1.5px; text-underline-offset: 7px; text-decoration-color: var(--pencil);
+  }
+  .mail:hover { text-decoration-color: var(--ink); }
+  .mail-label { display: block; margin-top: 24px; font-size: 14px; color: var(--graphite); }
+
+  .foot.inner { max-width: 1040px; margin: 0 auto; padding: 0 28px 40px; text-align: left; }
+
+  .corner { position: fixed; top: 46px; right: 0; width: 230px; pointer-events: none; z-index: 0; }
+  .corner .ink { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 1100px) { .corner { display: none; } }
+
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .shell { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 78px 22px 36px; }
+    .side { position: static; }
+    .tag { margin-bottom: 14px; }
+    .side ul { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+    .main h1 { font-size: 44px; }
+    html[lang="ml"] .main h1 { font-size: 34px; }
+    .about { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .portrait { max-width: 170px; }
+    .home-links { display: flex; }
+    .foot.inner { padding: 0 22px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- shared drawing parts (zero-size so <use> and the filter work everywhere) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="leaf" d="M0 0 C6 -9 20 -10 27 0 C20 10 6 9 0 0 Z M3 0 L22 0"/>
+    <filter id="rough" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/>
+    </filter>
+  </defs>
+</svg>
+
+<button id="lang" class="lang" type="button"></button>
+<main id="app"></main>
+
+<template id="tpl-home">
+  <section class="home">
+    <h1 class="site-title" tabindex="-1" data-i18n="site"></h1>
+    <p class="site-tag" data-i18n="tagline"></p>
+
+    <svg class="scene" viewBox="0 0 900 650">
+      <!-- floor line, broken around the plant -->
+      <g class="ink" filter="url(#rough)" style="--o:0">
+        <path class="d t" pathLength="1" style="--n:0" d="M40 446 C150 438 230 452 330 444"/>
+        <path class="d t" pathLength="1" style="--n:1" d="M360 446 C450 440 540 450 630 444"/>
+        <path class="d t" pathLength="1" style="--n:2" d="M705 442 C780 436 830 444 870 440"/>
+      </g>
+
+      <!-- window with a cat: Writing -->
+      <a class="obj" href="#writing" data-i18n-aria="nav_writing">
+        <rect class="hit" x="270" y="40" width="300" height="365" rx="10"/>
+        <g class="art ink" filter="url(#rough)" style="--o:0">
+          <path class="d" pathLength="1" style="--n:0" d="M300 60 L520 52 L527 300 L304 309 Z"/>
+          <path class="d t" pathLength="1" style="--n:1" d="M313 74 L507 67 L513 290 L317 297 Z"/>
+          <path class="d" pathLength="1" style="--n:2" d="M520 52 L538 62 L544 298 L527 300"/>
+          <path class="d t" pathLength="1" style="--n:3" d="M524 90 L536 96 M525 130 L537 136 M526 170 L538 176 M527 210 L539 216 M528 250 L540 256"/>
+          <path class="d" pathLength="1" style="--n:3" d="M282 313 L562 304 L566 324 L284 333 Z"/>
+          <path class="d t" pathLength="1" style="--n:4" d="M300 340 l-6 10 M330 341 l-6 10 M360 340 l-6 10 M390 339 l-6 10 M420 338 l-6 10 M450 337 l-6 10 M480 336 l-6 10"/>
+          <!-- branch -->
+          <path class="d" pathLength="1" style="--n:5" d="M317 255 C360 215 385 195 425 172 C455 155 478 140 506 118"/>
+          <path class="d t" pathLength="1" style="--n:6" d="M384 200 C378 172 368 150 350 128"/>
+          <path class="d t" pathLength="1" style="--n:6" d="M423 173 C432 145 446 126 466 104"/>
+          <path class="d t" pathLength="1" style="--n:7" d="M444 160 C470 166 490 162 508 152"/>
+          <path class="d t" pathLength="1" style="--n:7" d="M352 232 C340 225 332 214 326 200"/>
+          <use class="leaf" href="#leaf" transform="translate(350 128) rotate(-110)"/>
+          <use class="leaf" href="#leaf" transform="translate(466 104) rotate(-70)"/>
+          <use class="leaf" href="#leaf" transform="translate(506 118) rotate(-35) scale(0.9)"/>
+          <use class="leaf" href="#leaf" transform="translate(508 152) rotate(-5) scale(0.9)"/>
+          <use class="leaf" href="#leaf" transform="translate(326 200) rotate(-125) scale(0.85)"/>
+          <use class="leaf" href="#leaf" transform="translate(372 164) rotate(-150) scale(0.8)"/>
+          <use class="leaf" href="#leaf" transform="translate(402 185) rotate(-95) scale(0.85)"/>
+          <use class="leaf" href="#leaf" transform="translate(452 134) rotate(-20) scale(0.8)"/>
+          <!-- bird -->
+          <path class="solid" d="M474 138 C476 128 488 126 494 132 L504 128 L499 136 C498 146 484 148 474 142 Z"/>
+          <!-- sleeping cat -->
+          <path class="d" pathLength="1" style="--n:8" d="M338 306 C340 284 372 270 410 274 C450 278 476 286 480 306"/>
+          <path class="d" pathLength="1" style="--n:8" d="M332 300 C328 288 334 277 346 277 C358 277 364 288 360 298 C355 306 338 308 332 300 Z"/>
+          <path class="d t" pathLength="1" style="--n:9" d="M335 281 L333 268 L344 277 M356 279 L362 267 L364 283 M339 292 q4 3 8 0 M351 292 q4 3 8 0"/>
+          <path class="d t" pathLength="1" style="--n:9" d="M480 306 C500 304 506 316 492 320 C484 322 480 318 484 314 M385 275 l3 12 M400 274 l3 12 M415 276 l2 12 M430 278 l2 12 M445 281 l1 12 M356 306 c6 -4 14 -2 18 3"/>
+        </g>
+        <text class="lbl" x="424" y="388" data-i18n="nav_writing"></text>
+      </a>
+
+      <!-- open notebook: About -->
+      <a class="obj" href="#about" data-i18n-aria="nav_about">
+        <rect class="hit" x="80" y="455" width="310" height="185" rx="10"/>
+        <g class="art ink" filter="url(#rough)" style="--o:1">
+          <path class="d" pathLength="1" style="--n:0" d="M104 503 C140 486 180 488 206 500 L207 566 C180 554 140 554 104 570 Z"/>
+          <path class="d" pathLength="1" style="--n:1" d="M206 500 C232 488 275 486 308 503 L308 570 C272 554 235 554 207 566 Z"/>
+          <path class="d t" pathLength="1" style="--n:2" d="M100 574 C140 558 180 558 206 571 C232 558 270 558 312 574"/>
+          <path class="d t" pathLength="1" style="--n:3" d="M120 512 C140 506 165 507 190 514 M120 526 C140 520 165 521 190 528 M120 540 C140 534 165 535 190 542 M224 514 C250 507 275 507 294 513 M224 528 C250 521 275 521 294 527 M224 542 C250 535 275 535 294 541"/>
+          <path class="d" pathLength="1" style="--n:4" d="M320 478 L366 546 M326 476 L372 544 M366 546 L370 560 L360 551"/>
+          <path class="d t" pathLength="1" style="--n:5" d="M110 584 l-8 8 M135 585 l-8 8 M160 584 l-8 8 M185 584 l-8 8 M210 584 l-8 8 M235 584 l-8 8 M260 584 l-8 8 M285 585 l-8 8"/>
+        </g>
+        <text class="lbl" x="208" y="622" data-i18n="nav_about"></text>
+      </a>
+
+      <!-- plant: Contact -->
+      <a class="obj" href="#contact" data-i18n-aria="nav_contact">
+        <rect class="hit" x="585" y="320" width="195" height="320" rx="10"/>
+        <g class="art ink" filter="url(#rough)" style="--o:2">
+          <path class="d" pathLength="1" style="--n:0" d="M618 484 L716 484 L714 500 L620 500 Z"/>
+          <path class="d" pathLength="1" style="--n:1" d="M624 500 L710 500 L700 570 L634 570 Z"/>
+          <path class="d t" pathLength="1" style="--n:2" d="M690 508 l-6 10 M696 518 l-6 10 M698 532 l-6 10 M696 546 l-6 10 M692 558 l-6 10"/>
+          <path class="d" pathLength="1" style="--n:2" d="M667 484 C667 440 661 396 674 342"/>
+          <path class="d" pathLength="1" style="--n:3" d="M674 346 C702 318 744 328 752 362 C722 376 690 372 674 346 Z"/>
+          <path class="d t" pathLength="1" style="--n:4" d="M676 348 C700 346 724 352 746 362"/>
+          <path class="d" pathLength="1" style="--n:4" d="M668 404 C640 382 608 394 598 424 C628 434 656 428 668 404 Z"/>
+          <path class="d t" pathLength="1" style="--n:5" d="M666 406 C646 408 622 414 602 424"/>
+          <path class="d" pathLength="1" style="--n:5" d="M666 446 C700 434 726 450 732 476 C702 478 676 468 666 446 Z"/>
+          <path class="d t" pathLength="1" style="--n:6" d="M668 448 C690 452 712 462 728 474"/>
+          <path class="d t" pathLength="1" style="--n:6" d="M600 582 l-9 9 M622 584 l-9 9 M644 585 l-9 9 M666 585 l-9 9 M688 585 l-9 9 M710 584 l-9 9 M732 582 l-9 9"/>
+        </g>
+        <text class="lbl" x="668" y="628" data-i18n="nav_contact"></text>
+      </a>
+
+      <!-- cup of tea (decoration) -->
+      <g class="ink" filter="url(#rough)" style="--o:3">
+        <ellipse class="d" pathLength="1" style="--n:0" cx="450" cy="590" rx="62" ry="12"/>
+        <path class="d" pathLength="1" style="--n:1" d="M414 542 L416 568 C418 586 482 586 484 568 L486 542"/>
+        <ellipse class="d" pathLength="1" style="--n:2" cx="450" cy="542" rx="36" ry="8"/>
+        <path class="d" pathLength="1" style="--n:3" d="M486 548 C508 546 508 574 484 572"/>
+        <g class="steam"><path class="d t" pathLength="1" style="--n:4" d="M440 522 C430 508 450 500 440 486 C432 476 444 468 440 460"/></g>
+        <g class="steam b"><path class="d t" pathLength="1" style="--n:5" d="M463 520 C453 506 473 496 463 482"/></g>
+      </g>
+    </svg>
+
+    <nav class="home-links" aria-label="Main">
+      <a href="#writing" data-i18n="nav_writing"></a>
+      <a href="#about" data-i18n="nav_about"></a>
+      <a href="#contact" data-i18n="nav_contact"></a>
+    </nav>
+
+    <footer class="foot" data-i18n="footer"></footer>
+  </section>
+</template>
+
+<script>
+/* ============================================================
+   EDIT THIS SECTION: your site's words, in both languages.
+   ============================================================ */
+var I18N = {
+  en: {
+    site: "My Notebook",
+    tagline: "Small notes from a quiet room",
+    nav_writing: "Writing",
+    nav_about: "About",
+    nav_contact: "Contact",
+    writing_title: "Writing",
+    writing_intro: "Short pieces, written when something stays with me.",
+    back: "Back to writing",
+    about_title: "About",
+    about_text: [
+      "Hello, I’m [Your Name]. I write about ordinary days, the things I read, and the places I walk.",
+      "This site is a small room on the internet where I keep those notes. I write in English and in Malayalam, sometimes both."
+    ],
+    photo_note: "Your photo goes here",
+    contact_title: "Contact",
+    contact_text: "Write to me. I read everything and reply when I can.",
+    email_label: "Email",
+    email: "hello@example.com",
+    footer: "© Your Name",
+    lang_switch: "മലയാളം"
+  },
+  ml: {
+    site: "എന്റെ കുറിപ്പുകൾ",
+    tagline: "ശാന്തമായ ഒരു മുറിയിൽ നിന്നുള്ള ചെറിയ കുറിപ്പുകൾ",
+    nav_writing: "എഴുത്തുകൾ",
+    nav_about: "എന്നെക്കുറിച്ച്",
+    nav_contact: "ബന്ധപ്പെടുക",
+    writing_title: "എഴുത്തുകൾ",
+    writing_intro: "എന്തെങ്കിലും മനസ്സിൽ തങ്ങിനിൽക്കുമ്പോൾ എഴുതുന്ന ചെറിയ കുറിപ്പുകൾ.",
+    back: "എഴുത്തുകളിലേക്ക് തിരികെ",
+    about_title: "എന്നെക്കുറിച്ച്",
+    about_text: [
+      "ഹലോ, ഞാൻ [നിങ്ങളുടെ പേര്]. സാധാരണ ദിവസങ്ങളെക്കുറിച്ചും വായിക്കുന്ന പുസ്തകങ്ങളെക്കുറിച്ചും നടക്കുന്ന വഴികളെക്കുറിച്ചും ഞാൻ എഴുതുന്നു.",
+      "ആ കുറിപ്പുകൾ സൂക്ഷിക്കുന്ന ഇന്റർനെറ്റിലെ ഒരു ചെറിയ മുറിയാണ് ഈ സൈറ്റ്. ഞാൻ ഇംഗ്ലീഷിലും മലയാളത്തിലും, ചിലപ്പോൾ രണ്ടിലും എഴുതുന്നു."
+    ],
+    photo_note: "നിങ്ങളുടെ ഫോട്ടോ ഇവിടെ",
+    contact_title: "ബന്ധപ്പെടുക",
+    contact_text: "എനിക്ക് എഴുതൂ. എല്ലാം ഞാൻ വായിക്കും, സാധിക്കുമ്പോൾ മറുപടി നൽകും.",
+    email_label: "ഇമെയിൽ",
+    email: "hello@example.com",
+    footer: "© നിങ്ങളുടെ പേര്",
+    lang_switch: "English"
+  }
+};
+
+/* Add a post by copying one block. "slug" is its web address (#slug): use only
+   lowercase letters, digits and hyphens. */
+var POSTS = [
+  {
+    slug: "first-rain",
+    date: "2026-11-12",
+    title: { en: "The first rain of the year", ml: "ഈ വർഷത്തെ ആദ്യ മഴ" },
+    body: {
+      en: [
+        "It started as a sound on the tin roof before I noticed it. By the time I reached the window, the road had gone quiet and the neighbour’s coconut palms were bowing in the wind. I made tea and did nothing else for an hour. Some days that is the whole plan.",
+        "I want to keep a record of days like this, small and unremarkable, before I forget how they felt."
+      ],
+      ml: [
+        "ആദ്യം തകരമേൽക്കൂരയിൽ ഒരു ശബ്ദമായാണ് മഴ വന്നത്. ജനാലയ്ക്കരികിൽ എത്തിയപ്പോഴേക്കും റോഡ് ശാന്തമായിരുന്നു, അയൽപക്കത്തെ തെങ്ങുകൾ കാറ്റിൽ ചാഞ്ഞാടുന്നുണ്ടായിരുന്നു. ഞാൻ ചായ ഉണ്ടാക്കി, ഒരു മണിക്കൂർ മറ്റൊന്നും ചെയ്തില്ല. ചില ദിവസങ്ങളിൽ അതാണ് ആകെയുള്ള പദ്ധതി.",
+        "ചെറുതും പ്രത്യേകതയില്ലാത്തതുമായ ഇത്തരം ദിവസങ്ങൾ എങ്ങനെ അനുഭവപ്പെട്ടു എന്ന് മറക്കുന്നതിന് മുൻപ് എഴുതിവെക്കണം."
+      ]
+    }
+  },
+  {
+    slug: "why-i-write",
+    date: "2026-11-05",
+    title: { en: "Why I started this blog", ml: "ഞാൻ എന്തിന് ഈ ബ്ലോഗ് തുടങ്ങി" },
+    body: {
+      en: [
+        "I have notebooks full of half-finished thoughts. A blog gives them somewhere to go, and gives me a reason to finish a sentence.",
+        "I’ll write in English and in Malayalam, sometimes both, depending on which language the thought arrives in."
+      ],
+      ml: [
+        "പാതി എഴുതിയ ചിന്തകൾ നിറഞ്ഞ നോട്ട്ബുക്കുകൾ എന്റെ കയ്യിലുണ്ട്. ഒരു ബ്ലോഗ് അവയ്ക്ക് പോകാൻ ഒരിടം തരുന്നു, ഒരു വാക്യമെങ്കിലും പൂർത്തിയാക്കാൻ ഒരു കാരണവും.",
+        "ചിന്ത ഏത് ഭാഷയിൽ വരുന്നു എന്നതനുസരിച്ച് ഞാൻ ഇംഗ്ലീഷിലും മലയാളത്തിലും, ചിലപ്പോൾ രണ്ടിലും എഴുതും."
+      ]
+    }
+  },
+  {
+    slug: "walk-before-dark",
+    date: "2026-10-27",
+    title: { en: "A walk before dark", ml: "ഇരുട്ടുംമുൻപ് ഒരു നടത്തം" },
+    body: {
+      en: [
+        "The best part of the evening is the twenty minutes when the light turns orange and everyone on the street seems to slow down.",
+        "I walk the same loop every day and still find something new: a door painted blue, a dog that has decided to be my friend."
+      ],
+      ml: [
+        "വൈകുന്നേരത്തെ ഏറ്റവും നല്ല നേരം വെളിച്ചം ഓറഞ്ച് നിറമാകുന്ന ഇരുപത് മിനിറ്റാണ്, തെരുവിലെ എല്ലാവരും പതുക്കെയാകുന്ന നേരം.",
+        "ദിവസവും ഒരേ വഴിയിലൂടെയാണ് നടക്കുന്നതെങ്കിലും പുതിയതെന്തെങ്കിലും കാണും: നീല പെയിന്റടിച്ച ഒരു വാതിൽ, എന്നോട് കൂട്ടുകൂടാൻ തീരുമാനിച്ച ഒരു നായ."
+      ]
+    }
+  }
+];
+
+/* ============================================================
+   Site code
+   ============================================================ */
+(function () {
+  var app = document.getElementById("app");
+  var langBtn = document.getElementById("lang");
+  var homeTpl = document.getElementById("tpl-home");
+  var introShown = false;
+  var firstRender = true;
+
+  function initialLang() {
+    try {
+      var saved = localStorage.getItem("nb-lang");
+      if (saved === "en" || saved === "ml") return saved;
+    } catch (e) {}
+    return /^ml/i.test(navigator.language || "") ? "ml" : "en";
+  }
+  var lang = initialLang();
+  function t(key) { return I18N[lang][key]; }
+
+  function fmtDate(iso) {
+    try {
+      return new Intl.DateTimeFormat(lang === "ml" ? "ml-IN" : "en-GB",
+        { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso + "T12:00:00"));
+    } catch (e) { return iso; }
+  }
+  function firstSentence(text) {
+    var m = text.match(/^.*?[.!?](\s|$)/);
+    return m ? m[0].trim() : text;
+  }
+
+  var BRANCH =
+    '<svg class="corner" viewBox="0 0 240 130" aria-hidden="true"><g class="ink" filter="url(#rough)">' +
+    '<path d="M240 22 C200 26 170 42 142 72 C122 92 100 102 68 110"/>' +
+    '<path d="M182 40 C176 58 166 68 150 76" />' +
+    '<path d="M120 90 C112 104 100 112 86 114"/>' +
+    '<use href="#leaf" transform="translate(182 40) rotate(-100) scale(.9)"/>' +
+    '<use href="#leaf" transform="translate(150 76) rotate(80) scale(.85)"/>' +
+    '<use href="#leaf" transform="translate(205 24) rotate(-60) scale(.8)"/>' +
+    '<use href="#leaf" transform="translate(120 90) rotate(70) scale(.8)"/>' +
+    '<use href="#leaf" transform="translate(68 110) rotate(160) scale(.9)"/>' +
+    '<use href="#leaf" transform="translate(162 60) rotate(-20) scale(.75)"/>' +
+    '</g></svg>';
+
+  var PORTRAIT =
+    '<svg viewBox="0 0 200 250" aria-hidden="true"><g class="ink" filter="url(#rough)">' +
+    '<path d="M12 14 L188 10 L192 238 L10 242 Z"/>' +
+    '<path d="M24 26 L176 23 L180 226 L22 230 Z" style="stroke-width:1.3"/>' +
+    '<path d="M62 100 C60 62 140 58 138 100 C138 132 118 148 100 148 C82 148 62 132 62 100 Z"/>' +
+    '<path d="M64 92 C70 66 126 62 136 92"/>' +
+    '<path d="M44 226 C50 184 76 166 100 166 C124 166 150 184 156 226"/>' +
+    '<path d="M86 148 L86 166 M114 148 L114 166" style="stroke-width:1.3"/>' +
+    '<path d="M82 104 q5 -4 10 0 M108 104 q5 -4 10 0 M92 128 q8 6 16 0" style="stroke-width:1.5"/>' +
+    '</g></svg>';
+
+  function applyI18n(root) {
+    root.querySelectorAll("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    root.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  }
+
+  function shell(current, inner) {
+    var items = [["writing", "nav_writing"], ["about", "nav_about"], ["contact", "nav_contact"]]
+      .map(function (n) {
+        return '<li><a href="#' + n[0] + '"' + (current === n[0] ? ' aria-current="page"' : "") + ">" + t(n[1]) + "</a></li>";
+      }).join("");
+    return BRANCH +
+      '<div class="shell">' +
+        '<aside class="side">' +
+          '<a class="brand" href="#home">' + t("site") + "</a>" +
+          '<p class="tag">' + t("tagline") + "</p>" +
+          '<nav aria-label="Main"><ul>' + items + "</ul></nav>" +
+        "</aside>" +
+        '<article class="main">' + inner + "</article>" +
+      "</div>" +
+      '<footer class="foot inner">' + t("footer") + "</footer>";
+  }
+
+  function writingHTML() {
+    var list = POSTS.map(function (p) {
+      return '<div class="entry"><time datetime="' + p.date + '">' + fmtDate(p.date) + "</time>" +
+        '<h2><a href="#' + p.slug + '">' + p.title[lang] + "</a></h2>" +
+        "<p>" + firstSentence(p.body[lang][0]) + "</p></div>";
+    }).join("");
+    return '<h1 tabindex="-1">' + t("writing_title") + "</h1>" +
+      '<p class="lede">' + t("writing_intro") + "</p>" + list;
+  }
+  function postHTML(p) {
+    return '<div class="post"><h1 tabindex="-1">' + p.title[lang] + "</h1>" +
+      '<time datetime="' + p.date + '">' + fmtDate(p.date) + "</time>" +
+      p.body[lang].map(function (para) { return "<p>" + para + "</p>"; }).join("") +
+      '<a class="back" href="#writing">' + t("back") + "</a></div>";
+  }
+  function aboutHTML() {
+    return '<h1 tabindex="-1">' + t("about_title") + "</h1>" +
+      '<div class="about"><figure class="portrait">' + PORTRAIT +
+      "<figcaption>" + t("photo_note") + "</figcaption></figure>" +
+      "<div>" + t("about_text").map(function (x) { return "<p>" + x + "</p>"; }).join("") + "</div></div>";
+  }
+  function contactHTML() {
+    return '<h1 tabindex="-1">' + t("contact_title") + "</h1>" +
+      '<p class="lede">' + t("contact_text") + "</p>" +
+      '<span class="mail-label">' + t("email_label") + "</span>" +
+      '<a class="mail" href="mailto:' + t("email") + '">' + t("email") + "</a>";
+  }
+
+  function render(moveFocus) {
+    document.documentElement.lang = lang;
+    langBtn.textContent = t("lang_switch");
+    langBtn.setAttribute("lang", lang === "en" ? "ml" : "en");
+
+    var h = location.hash.slice(1);
+    var post = POSTS.filter(function (p) { return p.slug === h; })[0];
+    var title = t("site");
+
+    if (h === "writing") {
+      app.innerHTML = shell("writing", writingHTML()); title = t("writing_title") + " | " + t("site");
+    } else if (post) {
+      app.innerHTML = shell("writing", postHTML(post)); title = post.title[lang] + " | " + t("site");
+    } else if (h === "about") {
+      app.innerHTML = shell("about", aboutHTML()); title = t("about_title") + " | " + t("site");
+    } else if (h === "contact") {
+      app.innerHTML = shell("contact", contactHTML()); title = t("contact_title") + " | " + t("site");
+    } else {
+      app.replaceChildren(homeTpl.content.cloneNode(true));
+      applyI18n(app);
+      if (!introShown) { app.querySelector(".home").classList.add("intro"); introShown = true; }
+    }
+    document.title = title;
+
+    if (moveFocus) {
+      window.scrollTo(0, 0);
+      var heading = app.querySelector("h1");
+      if (heading) heading.focus({ preventScroll: true });
+      app.classList.remove("in"); void app.offsetWidth; app.classList.add("in");
+    }
+    firstRender = false;
+  }
+
+  langBtn.addEventListener("click", function () {
+    lang = lang === "en" ? "ml" : "en";
+    try { localStorage.setItem("nb-lang", lang); } catch (e) {}
+    render(false);
+  });
+  window.addEventListener("hashchange", function () { render(true); });
+  render(false);
+})();
+</script>
+</body>
+</html>
