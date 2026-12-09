@@ -287,109 +287,47 @@
     .home-links { display: flex; }
     .foot.inner { padding: 0 22px 32px; }
   }
+    /* ---------- cat purr + cello ---------- */
+  .note { opacity: 0; }
+  .cello .hitpad { fill: transparent; stroke: none; }
+  .play { cursor: pointer; outline: none; }
+  .play .btn { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .play .tri { fill: var(--ink); stroke: none; }
+  .play .pause { display: none; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .play:hover .btn, .play:focus-visible .btn { stroke: var(--accent); }
+  .cello.playing .tri { display: none; }
+  .cello.playing .pause { display: inline; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes breathe {
+      0%, 100% { transform: scale(1, 1); }
+      50%      { transform: scale(1.012, 1.04); }
+    }
+    @keyframes buzz {
+      0%, 100% { translate: 0 0; }
+      50%      { translate: 0.5px 0.3px; }
+    }
+    .cat {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: breathe 3.4s ease-in-out infinite, buzz 0.12s linear infinite;
+    }
+    @keyframes saw {
+      from { translate: -16px -3px; }
+      to   { translate: 16px 3px; }
+    }
+    @keyframes rise {
+      0%   { opacity: 0; translate: 0 0; }
+      15%  { opacity: 1; }
+      100% { opacity: 0; translate: var(--dx, 12px) -110px; }
+    }
+    .cello.playing .bow  { animation: saw 1.1s ease-in-out infinite alternate; }
+    .cello.playing .note { animation: rise 3s ease-out infinite; animation-delay: calc(var(--k) * 1s); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cello.playing .note { opacity: 1; }
+  }
 </style>
-  <script>
-(function () {
-  var ctx = null, master = null, timer = null, playing = false, step = 0, next = 0;
-  var CHORDS = [
-    [98.00, 146.83, 246.94],
-    [130.81, 196.00, 329.63],
-    [146.83, 220.00, 369.99],
-    [98.00, 146.83, 246.94]
-  ];
-  var PATTERN = [0, 1, 2, 1, 2, 1, 2, 1];
-  var DUR = 0.26; /* seconds per note: raise it for slower music */
-
-  function setup() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    ctx = new AC();
-    master = ctx.createGain();
-    master.gain.value = 0.5; /* volume: 0 to 1 */
-    var delay = ctx.createDelay();
-    delay.delayTime.value = 0.22;
-    var fb = ctx.createGain();  fb.gain.value = 0.3;
-    var wet = ctx.createGain(); wet.gain.value = 0.35;
-    master.connect(ctx.destination);
-    master.connect(delay);
-    delay.connect(fb); fb.connect(delay);
-    delay.connect(wet); wet.connect(ctx.destination);
-    return true;
-  }
-
-  function note(freq, t) {
-    var len = DUR * 1.9;
-    var g = ctx.createGain();
-    var f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.frequency.value = 900; f.Q.value = 1;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.2, t + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    f.connect(g); g.connect(master);
-    [0, 6].forEach(function (cents) {
-      var o = ctx.createOscillator();
-      o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = cents;
-      var lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
-      var lg = ctx.createGain(); lg.gain.value = 4;
-      lfo.connect(lg); lg.connect(o.detune);
-      o.connect(f);
-      o.start(t); lfo.start(t);
-      o.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
-    });
-  }
-
-  function tick() {
-    while (next < ctx.currentTime + 0.5) {
-      var bar = Math.floor(step / 8) % CHORDS.length;
-      note(CHORDS[bar][PATTERN[step % 8]], next);
-      next += DUR;
-      step++;
-    }
-  }
-
-  function mark(on) {
-    var c = document.querySelector(".cello");
-    if (!c) return;
-    c.classList.toggle("playing", on);
-    var b = c.querySelector(".play");
-    if (b) {
-      b.setAttribute("aria-label", on ? "Stop the cello" : "Play the cello");
-      var t = b.querySelector("title");
-      if (t) t.textContent = on ? "Stop" : "Play";
-    }
-  }
-
-  function start() {
-    if (!ctx && !setup()) return;
-    ctx.resume();
-    step = 0;
-    next = ctx.currentTime + 0.1;
-    tick();
-    timer = setInterval(tick, 150);
-    playing = true;
-    mark(true);
-  }
-  function stop() {
-    if (timer) clearInterval(timer);
-    timer = null;
-    playing = false;
-    mark(false);
-  }
-  function toggle() { if (playing) stop(); else start(); }
-
-  document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest(".play")) toggle();
-  });
-  document.addEventListener("keydown", function (e) {
-    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("play")) {
-      e.preventDefault();
-      toggle();
-    }
-  });
-  window.addEventListener("hashchange", stop);
-  document.getElementById("lang").addEventListener("click", stop);
-})();
-</script>
 </head>
 <body>
 
