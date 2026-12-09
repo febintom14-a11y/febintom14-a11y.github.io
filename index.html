@@ -288,6 +288,108 @@
     .foot.inner { padding: 0 22px 32px; }
   }
 </style>
+  <script>
+(function () {
+  var ctx = null, master = null, timer = null, playing = false, step = 0, next = 0;
+  var CHORDS = [
+    [98.00, 146.83, 246.94],
+    [130.81, 196.00, 329.63],
+    [146.83, 220.00, 369.99],
+    [98.00, 146.83, 246.94]
+  ];
+  var PATTERN = [0, 1, 2, 1, 2, 1, 2, 1];
+  var DUR = 0.26; /* seconds per note: raise it for slower music */
+
+  function setup() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.5; /* volume: 0 to 1 */
+    var delay = ctx.createDelay();
+    delay.delayTime.value = 0.22;
+    var fb = ctx.createGain();  fb.gain.value = 0.3;
+    var wet = ctx.createGain(); wet.gain.value = 0.35;
+    master.connect(ctx.destination);
+    master.connect(delay);
+    delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(ctx.destination);
+    return true;
+  }
+
+  function note(freq, t) {
+    var len = DUR * 1.9;
+    var g = ctx.createGain();
+    var f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 900; f.Q.value = 1;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    f.connect(g); g.connect(master);
+    [0, 6].forEach(function (cents) {
+      var o = ctx.createOscillator();
+      o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = cents;
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
+      var lg = ctx.createGain(); lg.gain.value = 4;
+      lfo.connect(lg); lg.connect(o.detune);
+      o.connect(f);
+      o.start(t); lfo.start(t);
+      o.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
+    });
+  }
+
+  function tick() {
+    while (next < ctx.currentTime + 0.5) {
+      var bar = Math.floor(step / 8) % CHORDS.length;
+      note(CHORDS[bar][PATTERN[step % 8]], next);
+      next += DUR;
+      step++;
+    }
+  }
+
+  function mark(on) {
+    var c = document.querySelector(".cello");
+    if (!c) return;
+    c.classList.toggle("playing", on);
+    var b = c.querySelector(".play");
+    if (b) {
+      b.setAttribute("aria-label", on ? "Stop the cello" : "Play the cello");
+      var t = b.querySelector("title");
+      if (t) t.textContent = on ? "Stop" : "Play";
+    }
+  }
+
+  function start() {
+    if (!ctx && !setup()) return;
+    ctx.resume();
+    step = 0;
+    next = ctx.currentTime + 0.1;
+    tick();
+    timer = setInterval(tick, 150);
+    playing = true;
+    mark(true);
+  }
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    playing = false;
+    mark(false);
+  }
+  function toggle() { if (playing) stop(); else start(); }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".play")) toggle();
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("play")) {
+      e.preventDefault();
+      toggle();
+    }
+  });
+  window.addEventListener("hashchange", stop);
+  document.getElementById("lang").addEventListener("click", stop);
+})();
+</script>
 </head>
 <body>
 
@@ -346,64 +448,80 @@
           <!-- bird -->
           <path class="solid" d="M474 138 C476 128 488 126 494 132 L504 128 L499 136 C498 146 484 148 474 142 Z"/>
           <!-- sleeping cat -->
+          <g class="cat">
           <path class="d" pathLength="1" style="--n:8" d="M338 306 C340 284 372 270 410 274 C450 278 476 286 480 306"/>
           <path class="d" pathLength="1" style="--n:8" d="M332 300 C328 288 334 277 346 277 C358 277 364 288 360 298 C355 306 338 308 332 300 Z"/>
           <path class="d t" pathLength="1" style="--n:9" d="M335 281 L333 268 L344 277 M356 279 L362 267 L364 283 M339 292 q4 3 8 0 M351 292 q4 3 8 0"/>
           <path class="d t" pathLength="1" style="--n:9" d="M480 306 C500 304 506 316 492 320 C484 322 480 318 484 314 M385 275 l3 12 M400 274 l3 12 M415 276 l2 12 M430 278 l2 12 M445 281 l1 12 M356 306 c6 -4 14 -2 18 3"/>
+            </g>
         </g>
         <text class="lbl" x="424" y="388" data-i18n="nav_writing"></text>
       </a>
 
-           <!-- cello: About -->
-      <a class="obj" href="#about" data-i18n-aria="nav_about">
-        <rect class="hit" x="70" y="140" width="200" height="490" rx="10"/>
-        <g class="art ink" filter="url(#rough)" style="--o:1">
-          <!-- scroll and pegbox -->
-          <path class="d" pathLength="1" style="--n:0" d="M170 150 C158 150 156 168 168 172 C178 175 182 162 174 160"/>
-          <path class="d" pathLength="1" style="--n:1" d="M162 172 L160 205 M178 172 L180 205 M160 205 L180 205"/>
-          <!-- neck and fingerboard -->
-          <path class="d" pathLength="1" style="--n:2" d="M162 205 L158 410 M178 205 L182 410"/>
-          <!-- body -->
-          <path class="d" pathLength="1" style="--n:3" d="M150 340 C115 345 105 385 122 415 C130 428 128 438 118 452 C95 480 100 540 170 545 C240 540 245 480 222 452 C212 438 210 428 218 415 C235 385 225 345 190 340 C178 337 162 337 150 340 Z"/>
-          <!-- f-holes, bridge, strings, tailpiece, endpin -->
-          <path class="d t" pathLength="1" style="--n:4" d="M142 415 C136 428 146 436 142 452 M198 415 C204 428 194 436 198 452"/>
-          <path class="d t" pathLength="1" style="--n:5" d="M148 440 L192 440 M166 205 L165 468 M174 205 L175 468"/>
-          <path class="d t" pathLength="1" style="--n:6" d="M162 500 L178 500 L173 522 L167 522 Z M170 545 L170 582"/>
-          <!-- a few notes in the air -->
-          <path class="d t" pathLength="1" style="--n:7" d="M96 200 L96 168 L110 164 L110 196 M96 168 L110 164"/>
-          <ellipse class="solid" cx="90" cy="202" rx="7" ry="5" transform="rotate(-18 90 202)"/>
-          <ellipse class="solid" cx="104" cy="198" rx="7" ry="5" transform="rotate(-18 104 198)"/>
-          <path class="d t" pathLength="1" style="--n:8" d="M236 250 L236 222 M236 222 C246 224 248 232 244 240"/>
-          <ellipse class="solid" cx="230" cy="253" rx="7" ry="5" transform="rotate(-18 230 253)"/>
-        </g>
-        <text class="lbl" x="170" y="624" data-i18n="nav_about"></text>
-      </a>
-      
-           <!-- bowl of water lilies: Contact -->
-      <a class="obj" href="#contact" data-i18n-aria="nav_contact">
-        <rect class="hit" x="580" y="440" width="175" height="200" rx="10"/>
-        <g class="art ink" filter="url(#rough)" style="--o:2">
-          <!-- bowl -->
-          <ellipse class="d" pathLength="1" style="--n:0" cx="668" cy="520" rx="80" ry="18"/>
-          <path class="d" pathLength="1" style="--n:1" d="M588 522 C590 572 630 592 668 592 C706 592 746 572 748 522"/>
-          <ellipse class="d t" pathLength="1" style="--n:2" cx="668" cy="524" rx="68" ry="12"/>
-          <!-- lily pads -->
-          <ellipse class="d t" pathLength="1" style="--n:3" cx="634" cy="524" rx="20" ry="6"/>
-          <path class="d t" pathLength="1" style="--n:3" d="M634 524 L652 521"/>
-          <ellipse class="d t" pathLength="1" style="--n:4" cx="706" cy="528" rx="18" ry="5"/>
-          <path class="d t" pathLength="1" style="--n:4" d="M706 528 L720 525"/>
-          <!-- flower and bud -->
-          <path class="d" pathLength="1" style="--n:5" d="M670 520 C661 500 663 488 670 478 C677 488 679 500 670 520 Z"/>
-          <path class="d" pathLength="1" style="--n:6" d="M670 520 C654 510 647 497 650 489 C661 491 669 503 670 520 Z"/>
-          <path class="d" pathLength="1" style="--n:6" d="M670 520 C686 510 693 497 690 489 C679 491 671 503 670 520 Z"/>
-          <path class="d t" pathLength="1" style="--n:7" d="M708 526 C705 514 707 507 712 502 C717 508 717 517 714 526"/>
-          <!-- ripples -->
-          <path class="d t" pathLength="1" style="--n:8" d="M640 536 C652 540 664 540 676 537 M690 538 C698 540 706 539 712 537"/>
-        </g>
-        <text class="lbl" x="668" y="628" data-i18n="nav_contact"></text>
-      </a>
+         <!-- cello: About (tilted; plays when you press the play button) -->
+      <g class="cello">
+        <a class="obj" href="#about" data-i18n-aria="nav_about">
+          <rect class="hit" x="60" y="130" width="205" height="500" rx="10"/>
+          <g class="art ink" filter="url(#rough)" style="--o:1">
+            <g transform="rotate(10 170 545)">
+              <path class="d" pathLength="1" style="--n:0" d="M170 150 C158 150 156 168 168 172 C178 175 182 162 174 160"/>
+              <path class="d" pathLength="1" style="--n:1" d="M162 172 L160 205 M178 172 L180 205 M160 205 L180 205"/>
+              <path class="d" pathLength="1" style="--n:2" d="M162 205 L158 410 M178 205 L182 410"/>
+              <path class="d" pathLength="1" style="--n:3" d="M150 340 C115 345 105 385 122 415 C130 428 128 438 118 452 C95 480 100 540 170 545 C240 540 245 480 222 452 C212 438 210 428 218 415 C235 385 225 345 190 340 C178 337 162 337 150 340 Z"/>
+              <path class="d t" pathLength="1" style="--n:4" d="M142 415 C136 428 146 436 142 452 M198 415 C204 428 194 436 198 452"/>
+              <path class="d t" pathLength="1" style="--n:5" d="M148 440 L192 440 M166 205 L165 468 M174 205 L175 468"/>
+              <path class="d t" pathLength="1" style="--n:6" d="M162 500 L178 500 L173 522 L167 522 Z M170 545 L170 582"/>
+            </g>
+          </g>
+          <text class="lbl" x="170" y="624" data-i18n="nav_about"></text>
+        </a>
 
-      <!-- cup of tea (decoration) -->
+        <g class="bow ink" filter="url(#rough)">
+          <path d="M96 454 L270 487"/>
+          <path class="t" d="M110 463 L262 492"/>
+          <path class="t" d="M96 454 L110 463 M270 487 L262 492"/>
+        </g>
+
+        <g class="note ink" style="--k:0; --dx:18px" transform="translate(218 430)">
+          <ellipse class="solid" cx="0" cy="0" rx="7" ry="5" transform="rotate(-18)"/>
+          <path class="t" d="M6 -2 L6 -30 C12 -26 16 -21 14 -14"/>
+        </g>
+        <g class="note ink" style="--k:1; --dx:-24px" transform="translate(150 428)">
+          <ellipse class="solid" cx="0" cy="0" rx="7" ry="5" transform="rotate(-18)"/>
+          <ellipse class="solid" cx="20" cy="-5" rx="7" ry="5" transform="rotate(-18 20 -5)"/>
+          <path class="t" d="M6 -2 L6 -30 M26 -7 L26 -35 M6 -30 L26 -35"/>
+        </g>
+        <g class="note ink" style="--k:2; --dx:6px" transform="translate(192 400)">
+          <ellipse class="solid" cx="0" cy="0" rx="7" ry="5" transform="rotate(-18)"/>
+          <path class="t" d="M6 -2 L6 -30"/>
+        </g>
+
+        <g class="play" role="button" tabindex="0" aria-label="Play the cello">
+          <title>Play</title>
+          <circle class="hitpad" cx="92" cy="588" r="26"/>
+          <circle class="btn" cx="92" cy="588" r="17"/>
+          <path class="tri" d="M87 579 L87 597 L102 588 Z"/>
+          <path class="pause" d="M86 580 L86 596 M98 580 L98 596"/>
+        </g>
+      </g>
+                 <!-- stack of books with a letter: Contact -->
+      <a class="obj" href="#contact" data-i18n-aria="nav_contact">
+        <rect class="hit" x="585" y="440" width="170" height="200" rx="10"/>
+        <g class="art ink" filter="url(#rough)" style="--o:2">
+          <path class="d" pathLength="1" style="--n:0" d="M606 590 L736 590 L738 560 L608 560 Z"/>
+          <path class="d t" pathLength="1" style="--n:1" d="M622 590 L622 560 M630 590 L630 560 M722 586 L736 586 M724 578 L737 578 M725 570 L738 570"/>
+          <path class="d" pathLength="1" style="--n:2" d="M618 560 L728 558 L726 530 L620 532 Z"/>
+          <path class="d t" pathLength="1" style="--n:3" d="M700 556 L700 532 M708 556 L708 531 M636 555 L690 554"/>
+          <path class="d" pathLength="1" style="--n:4" d="M630 532 L716 530 L718 506 L632 508 Z"/>
+          <path class="d t" pathLength="1" style="--n:5" d="M646 531 L646 507 M654 531 L654 507"/>
+          <g transform="rotate(-7 676 486)">
+            <path class="d" pathLength="1" style="--n:6" d="M646 468 L708 468 L708 504 L646 504 Z"/>
+            <path class="d t" pathLength="1" style="--n:7" d="M646 468 L677 490 L708 468"/>
+          </g>
+          <path class="d t" pathLength="1" style="--n:8" d="M600 602 l-9 9 M622 603 l-9 9 M644 604 l-9 9 M666 604 l-9 9 M688 604 l-9 9 M710 603 l-9 9 M732 602 l-9 9"/>
+        </g>
+        <text class="lbl" x="668" y="636" data-i18n="nav_contact"></text>
+      </a>
             <!-- cup of coffee (decoration) -->
       <g class="ink" filter="url(#rough)" style="--o:3">
         <!-- saucer and mug -->
@@ -452,7 +570,7 @@ var I18N = {
     back: "Back to writing",
     about_title: "About",
     about_text: [
-      "Hello, I’m [Febin Tom]. I write about ordinary days, the things I read, and the places I walk.",
+      "Hello, I’m Febin Tom. I write about ordinary days, the things I read, and the places I walk.",
       "This site is a small room on the internet where I keep those notes. I write in English and in Malayalam, sometimes both."
     ],
     photo_note: "Your photo goes here",
@@ -474,7 +592,7 @@ var I18N = {
     back: "എഴുത്തുകളിലേക്ക് തിരികെ",
     about_title: "എന്നെക്കുറിച്ച്",
     about_text: [
-      "ഹലോ, ഞാൻ []. സാധാരണ ദിവസങ്ങളെക്കുറിച്ചും വായിക്കുന്ന പുസ്തകങ്ങളെക്കുറിച്ചും നടക്കുന്ന വഴികളെക്കുറിച്ചും ഞാൻ എഴുതുന്നു.",
+      "ഹലോ, ഞാൻ ഫെബിൻ.സാധാരണ ദിവസങ്ങളെക്കുറിച്ചും വായിക്കുന്ന പുസ്തകങ്ങളെക്കുറിച്ചും നടക്കുന്ന വഴികളെക്കുറിച്ചും ഞാൻ എഴുതുന്നു.",
       "ആ കുറിപ്പുകൾ സൂക്ഷിക്കുന്ന ഇന്റർനെറ്റിലെ ഒരു ചെറിയ മുറിയാണ് ഈ സൈറ്റ്. ഞാൻ ഇംഗ്ലീഷിലും മലയാളത്തിലും, ചിലപ്പോൾ രണ്ടിലും എഴുതുന്നു."
     ],
     photo_note: "നിങ്ങളുടെ ഫോട്ടോ ഇവിടെ",
@@ -702,6 +820,108 @@ var POSTS = [
   try { saved = localStorage.getItem("nb-theme"); } catch (e) {}
   set(saved || current());
   btn.addEventListener("click", function () { set(current() === "dark" ? "light" : "dark"); });
+})();
+</script>
+  <script>
+(function () {
+  var ctx = null, master = null, timer = null, playing = false, step = 0, next = 0;
+  var CHORDS = [
+    [98.00, 146.83, 246.94],
+    [130.81, 196.00, 329.63],
+    [146.83, 220.00, 369.99],
+    [98.00, 146.83, 246.94]
+  ];
+  var PATTERN = [0, 1, 2, 1, 2, 1, 2, 1];
+  var DUR = 0.26; /* seconds per note: raise it for slower music */
+
+  function setup() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.5; /* volume: 0 to 1 */
+    var delay = ctx.createDelay();
+    delay.delayTime.value = 0.22;
+    var fb = ctx.createGain();  fb.gain.value = 0.3;
+    var wet = ctx.createGain(); wet.gain.value = 0.35;
+    master.connect(ctx.destination);
+    master.connect(delay);
+    delay.connect(fb); fb.connect(delay);
+    delay.connect(wet); wet.connect(ctx.destination);
+    return true;
+  }
+
+  function note(freq, t) {
+    var len = DUR * 1.9;
+    var g = ctx.createGain();
+    var f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 900; f.Q.value = 1;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    f.connect(g); g.connect(master);
+    [0, 6].forEach(function (cents) {
+      var o = ctx.createOscillator();
+      o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = cents;
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
+      var lg = ctx.createGain(); lg.gain.value = 4;
+      lfo.connect(lg); lg.connect(o.detune);
+      o.connect(f);
+      o.start(t); lfo.start(t);
+      o.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
+    });
+  }
+
+  function tick() {
+    while (next < ctx.currentTime + 0.5) {
+      var bar = Math.floor(step / 8) % CHORDS.length;
+      note(CHORDS[bar][PATTERN[step % 8]], next);
+      next += DUR;
+      step++;
+    }
+  }
+
+  function mark(on) {
+    var c = document.querySelector(".cello");
+    if (!c) return;
+    c.classList.toggle("playing", on);
+    var b = c.querySelector(".play");
+    if (b) {
+      b.setAttribute("aria-label", on ? "Stop the cello" : "Play the cello");
+      var t = b.querySelector("title");
+      if (t) t.textContent = on ? "Stop" : "Play";
+    }
+  }
+
+  function start() {
+    if (!ctx && !setup()) return;
+    ctx.resume();
+    step = 0;
+    next = ctx.currentTime + 0.1;
+    tick();
+    timer = setInterval(tick, 150);
+    playing = true;
+    mark(true);
+  }
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    playing = false;
+    mark(false);
+  }
+  function toggle() { if (playing) stop(); else start(); }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(".play")) toggle();
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("play")) {
+      e.preventDefault();
+      toggle();
+    }
+  });
+  window.addEventListener("hashchange", stop);
+  document.getElementById("lang").addEventListener("click", stop);
 })();
 </script>
 </body>
